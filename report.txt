@@ -1,0 +1,2 @@
+12000 ms elapsed
+Fetch citations 8000 ms = 2000 ms work + 6000 ms waiting
