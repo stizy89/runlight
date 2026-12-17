@@ -1,0 +1,15 @@
+const test=require('node:test')
+const assert=require('node:assert/strict')
+const {analyze,sample}=require('./trace')
+test('parallel steps share a clock, retries group even out of order',()=>{
+  const {slowest,total,rows}=analyze([...sample].reverse())
+  assert.equal(total,12000)
+  assert.equal(rows.length,5)
+  assert.deepEqual([slowest.step,slowest.work,slowest.wait],['Fetch citations',2000,6000])
+})
+test('reject invalid timestamps and overlapping retries',()=>{
+  for(const end of [null,0,-1,1.2,'10',Infinity,undefined])
+    assert.throws(()=>analyze([{step:'Read',start:0,end}]))
+  assert.throws(()=>analyze([sample[0],sample[0]]))
+  assert.throws(()=>analyze([]))
+})
